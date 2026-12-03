@@ -14,6 +14,7 @@ from app.core.models import Exercise
 from app.muscle_group.models import MuscleGroup
 from app.muscle_group.muscle_group_exceptions import (
     MuscleGroupDataError,
+    MuscleGroupInUseError,
     MuscleGroupNotFoundError,
 )
 from extensions import db
@@ -134,9 +135,19 @@ class MuscleGroupManager:
                 raise MuscleGroupNotFoundError(
                     f"No muscle group found with id {group_id}."
                 )
+            # Preserve exercises and their muscle-group relationship.
+            if db.session.scalar(
+                db.select(db.exists().where(Exercise.muscle_group_id == group_id))
+            ):
+                raise MuscleGroupInUseError(
+                    "This muscle group is assigned to one or more exercises."
+                )
             db.session.delete(group)
             db.session.commit()
             return True
+        except MuscleGroupInUseError:
+            db.session.rollback()
+            raise
         except MuscleGroupNotFoundError as e:
             MuscleGroupManager.handle_exceptions(e)
         except Exception as e:

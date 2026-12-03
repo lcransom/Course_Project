@@ -10,3 +10,7 @@ class MuscleGroupDataError(Exception):
 
 class MuscleGroupNotFoundError(Exception):
     """Raised when a muscle group record cannot be found by id."""
+
+
+class MuscleGroupInUseError(Exception):
+    """Raised when a muscle group is still referenced by exercises."""

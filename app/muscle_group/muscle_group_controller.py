@@ -6,6 +6,7 @@
 from flask import flash, redirect, render_template, request, url_for
 
 from app.muscle_group.forms import MuscleGroupForm
+from app.muscle_group.muscle_group_exceptions import MuscleGroupInUseError
 from app.muscle_group.muscle_group_manager import MuscleGroupManager
 
 
@@ -87,6 +88,14 @@ class MuscleGroupController:
     @staticmethod
     def delete(group_id):
         """Perform the actual delete (POST only)."""
-        MuscleGroupManager.delete_muscle_group(group_id)
+        try:
+            MuscleGroupManager.delete_muscle_group(group_id)
+        except MuscleGroupInUseError:
+            flash(
+                "This muscle group is used by one or more exercises. "
+                "Remove or change those exercise references before deleting it.",
+                "error",
+            )
+            return redirect(url_for("muscle_group.list_muscle_groups"))
         flash("Muscle group deleted successfully!", "info")
         return redirect(url_for("muscle_group.list_muscle_groups"))
