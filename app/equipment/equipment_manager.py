@@ -10,8 +10,10 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.equipment.equipment_exceptions import (
     EquipmentDataError,
+    EquipmentInUseError,
     EquipmentNotFoundError,
 )
+from app.core.models import Exercise
 from app.equipment.models import Equipment
 from extensions import db
 
@@ -19,19 +21,17 @@ from extensions import db
 class EquipmentManager:
     @staticmethod
     def handle_exceptions(error) -> NoReturn:
-        """Roll back failed operations and send errors to Flask's handlers."""
+        """Roll back failed operations and translate expected data errors."""
         db.session.rollback()
         if isinstance(error, EquipmentNotFoundError):
             abort(404, description=str(error))
-        if isinstance(error, (EquipmentDataError, SQLAlchemyError)):
-            abort(
-                500,
-                description=(
-                    "The equipment operation could not be completed. "
-                    "Please try again."
-                ),
-            )
-        abort(500, description="An unexpected equipment error occurred.")
+        if isinstance(error, SQLAlchemyError):
+            raise EquipmentDataError(
+                "The equipment operation could not be completed. Please try again."
+            ) from error
+        if isinstance(error, EquipmentDataError):
+            abort(500, description=str(error))
+        raise error
 
     @staticmethod
     def _get_or_raise(equipment_id):
@@ -64,15 +64,17 @@ class EquipmentManager:
                 statement = statement.limit(limit)
 
             return db.session.scalars(statement).all()
-        except Exception as error:
+        except SQLAlchemyError as error:
             EquipmentManager.handle_exceptions(error)
 
     @staticmethod
     def get_equipment(equipment_id):
-        """Return one equipment record or raise a not-found error."""
+        #Return one equipment record or raise a not-found error.
         try:
             return EquipmentManager._get_or_raise(equipment_id)
-        except Exception as error:
+        except EquipmentNotFoundError as error:
+            EquipmentManager.handle_exceptions(error)
+        except SQLAlchemyError as error:
             EquipmentManager.handle_exceptions(error)
 
     @staticmethod
@@ -87,12 +89,12 @@ class EquipmentManager:
             db.session.add(equipment)
             db.session.commit()
             return equipment.equipment_id
-        except Exception as error:
+        except SQLAlchemyError as error:
             EquipmentManager.handle_exceptions(error)
 
     @staticmethod
     def update_equipment(equipment_id, data):
-        """Update and commit an equipment record using the ORM."""
+        #Update and commit an equipment record using the ORM.
         try:
             equipment = EquipmentManager._get_or_raise(equipment_id)
             equipment.name = data["name"]
@@ -100,15 +102,32 @@ class EquipmentManager:
             equipment.target_muscle_focus = data["target_muscle_focus"]
             db.session.commit()
             return equipment
-        except Exception as error:
+        except EquipmentNotFoundError as error:
+            EquipmentManager.handle_exceptions(error)
+        except SQLAlchemyError as error:
             EquipmentManager.handle_exceptions(error)
 
     @staticmethod
     def delete_equipment(equipment_id):
-        """Delete and commit an equipment record using the ORM."""
+        #Delete and commit an equipment record using the ORM.
         try:
             equipment = EquipmentManager._get_or_raise(equipment_id)
+            # Keep equipment intact while exercises still reference it.
+            in_use = db.session.scalar(
+                db.select(
+                    db.exists().where(Exercise.equipment_id == equipment_id)
+                )
+            )
+            if in_use:
+                raise EquipmentInUseError(
+                    "This equipment is assigned to one or more exercises."
+                )
             db.session.delete(equipment)
             db.session.commit()
-        except Exception as error:
+        except EquipmentInUseError:
+            db.session.rollback()
+            raise
+        except EquipmentNotFoundError as error:
+            EquipmentManager.handle_exceptions(error)
+        except SQLAlchemyError as error:
             EquipmentManager.handle_exceptions(error)

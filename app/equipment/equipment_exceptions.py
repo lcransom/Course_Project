@@ -9,3 +9,7 @@ class EquipmentDataError(Exception):
 
 class EquipmentNotFoundError(Exception):
     """Raised when an equipment record cannot be found by id."""
+
+
+class EquipmentInUseError(Exception):
+    """Raised when equipment is still referenced by exercises."""

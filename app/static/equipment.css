@@ -1,0 +1,136 @@
+/* Author: Levi Ransom
+   Date: 12/03/2026
+   File: equipment.css
+   Description: Match Equipment pages to the Muscle Group page styling. */
+
+body {
+    margin: 24px;
+    color: #222;
+    font-family: Arial, sans-serif;
+}
+
+.equipment-page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.search-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.search-form input,
+.search-form select {
+    min-height: 34px;
+    padding: 5px 8px;
+    box-sizing: border-box;
+}
+
+.search-form button,
+.equipment-form button,
+.equipment-form input[type="submit"],
+.danger-button {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.search-form button,
+.equipment-form input[type="submit"] {
+    background: #0066cc;
+    color: #fff;
+}
+
+.search-clear {
+    margin-left: 4px;
+}
+
+.error-message,
+.flash.error {
+    color: #b00020;
+}
+
+.flash.success {
+    color: #167333;
+}
+
+.flash.info {
+    color: #0056a6;
+}
+
+.flash {
+    font-weight: bold;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table th,
+.results-table td {
+    border: 1px solid #333;
+    padding: 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.results-table th {
+    background: #f0f4f8;
+}
+
+.button {
+    display: inline-block;
+    padding: 8px 14px;
+    background: #0066cc;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.equipment-form {
+    max-width: 500px;
+}
+
+.equipment-form label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.equipment-form input {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px;
+    box-sizing: border-box;
+}
+
+.danger-button {
+    background: #cc0000;
+    color: #fff;
+}
+
+@media (max-width: 700px) {
+    body {
+        margin: 14px;
+    }
+
+    .results-table {
+        font-size: 0.9rem;
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: 5px;
+    }
+}

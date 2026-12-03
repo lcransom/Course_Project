@@ -7,51 +7,62 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Equipment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='equipment.css') }}">
 </head>
 <body>
+<main class="equipment-page">
     <h1>Gym Equipment</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
-    <p><a href="{{ url_for('equipment.create') }}">Add equipment</a></p>
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
             <p class="flash {{ category }}" role="alert">{{ message }}</p>
         {% endfor %}
     {% endwith %}
+    <p>
+        <a class="button" href="{{ url_for('equipment.create') }}">
+            + Add New Equipment
+        </a>
+    </p>
     <!-- Submit filter, sort, and result-limit choices to the equipment route. -->
-    <form method="get" action="{{ url_for('equipment.list_equipment') }}">
-        <label for="category">Filter by category:</label>
-        <input
-            type="text"
-            id="category"
-            name="category"
-            value="{{ request.args.get('category', '') }}"
-        >
-        <label for="sort_by">Sort by:</label>
-        <select id="sort_by" name="sort_by">
-            <option value="name" {% if request.args.get('sort_by', 'name') == 'name' %}selected{% endif %}>Name</option>
-            <option value="category" {% if request.args.get('sort_by') == 'category' %}selected{% endif %}>Category</option>
-            <option value="target_muscle_focus" {% if request.args.get('sort_by') == 'target_muscle_focus' %}selected{% endif %}>Target Muscle Focus</option>
-        </select>
-
-        <label for="sort_order">Order:</label>
-        <select id="sort_order" name="sort_order">
-            <option value="asc" {% if request.args.get('sort_order', 'asc') == 'asc' %}selected{% endif %}>Ascending (A to Z)</option>
-            <option value="desc" {% if request.args.get('sort_order') == 'desc' %}selected{% endif %}>Descending (Z to A)</option>
-        </select>
-        <label for="limit">Maximum results:</label>
-        <input
-            type="number"
-            id="limit"
-            name="limit"
-            min="1"
-            value="{{ request.args.get('limit', '') }}"
-        >
+    <form method="get"
+          action="{{ url_for('equipment.list_equipment') }}"
+          class="search-form">
+        <div>
+            <label for="category">Filter by category:</label>
+            <input type="text" id="category" name="category"
+                   value="{{ request.args.get('category', '') }}"
+                   placeholder="e.g. Free weights">
+        </div>
+        <div>
+            <label for="sort_by">Sort by:</label>
+            <select id="sort_by" name="sort_by">
+                <option value="name" {% if request.args.get('sort_by', 'name') == 'name' %}selected{% endif %}>Name</option>
+                <option value="category" {% if request.args.get('sort_by') == 'category' %}selected{% endif %}>Category</option>
+                <option value="target_muscle_focus" {% if request.args.get('sort_by') == 'target_muscle_focus' %}selected{% endif %}>Target Muscle Focus</option>
+            </select>
+        </div>
+        <div>
+            <label for="sort_order">Order:</label>
+            <select id="sort_order" name="sort_order">
+                <option value="asc" {% if request.args.get('sort_order', 'asc') == 'asc' %}selected{% endif %}>Ascending (A to Z)</option>
+                <option value="desc" {% if request.args.get('sort_order') == 'desc' %}selected{% endif %}>Descending (Z to A)</option>
+            </select>
+        </div>
+        <div>
+            <label for="limit">Maximum results:</label>
+            <input type="number" id="limit" name="limit" min="1"
+                   value="{{ request.args.get('limit', '') }}">
+        </div>
         <button type="submit">Filter</button>
+        {% if request.args.get('category') or request.args.get('limit') %}
+            <a href="{{ url_for('equipment.list_equipment') }}"
+               class="search-clear">Clear filters</a>
+        {% endif %}
     </form>
     {% if error_message %}
-        <p role="alert">{{ error_message }}</p>
+        <p role="alert" class="error-message">{{ error_message }}</p>
     {% elif equipment %}
-        <table>
+        <table class="results-table">
             <thead>
                 <tr>
                     <th>Name</th>
@@ -78,5 +89,6 @@
     {% else %}
         <p>No equipment has been added yet.</p>
     {% endif %}
+</main>
 </body>
 </html>

@@ -5,6 +5,7 @@
 
 from flask import flash, redirect, render_template, request, url_for
 
+from app.equipment.equipment_exceptions import EquipmentInUseError
 from app.equipment.forms import EquipmentForm
 from app.equipment.equipment_manager import EquipmentManager
 
@@ -73,7 +74,15 @@ class EquipmentController:
 
     @staticmethod
     def delete(equipment_id):
-        EquipmentManager.delete_equipment(equipment_id)
+        try:
+            EquipmentManager.delete_equipment(equipment_id)
+        except EquipmentInUseError:
+            flash(
+                "This equipment is used by one or more exercises. "
+                "Remove or change those exercise references before deleting it.",
+                "error",
+            )
+            return redirect(url_for("equipment.list_equipment"))
         flash("Equipment deleted successfully.", "info")
         return redirect(url_for("equipment.list_equipment"))
 
