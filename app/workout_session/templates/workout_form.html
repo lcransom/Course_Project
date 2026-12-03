@@ -1,0 +1,42 @@
+<!-- Author: Rithik Saini
+     Date: 12/03/2026
+     File: workout_form.html -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if action == "edit" %}Edit{% else %}Create{% endif %} Workout Session</title>
+</head>
+<body>
+<main>
+    <h1>{% if action == "edit" %}Edit{% else %}Create{% endif %} Workout Session</h1>
+    <p><a href="{{ url_for('workout_session.list_workouts') }}">Back to workout sessions</a></p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="flash {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+    <form method="post">
+        {{ form.hidden_tag() }}
+        <p>
+            {{ form.workout_date.label }}
+            {{ form.workout_date(type="date", required=true) }}
+        </p>
+        <p>
+            {{ form.session_rating.label }}
+            {{ form.session_rating(min=1, max=10, required=true) }}
+        </p>
+        <p>
+            {{ form.notes.label }}
+            {{ form.notes(rows=4, cols=50) }}
+        </p>
+        <p>
+            {{ form.photo_path.label }}
+            {{ form.photo_path(maxlength=255) }}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
+</main>
+</body>
+</html>

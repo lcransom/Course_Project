@@ -1,0 +1,31 @@
+<!-- Author: Rithik Saini
+     Date: 12/03/2026
+     File: workout_confirm_delete.html -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delete Workout Session</title>
+</head>
+<body>
+<main>
+    <h1>Delete Workout Session</h1>
+    <p><a href="{{ url_for('workout_session.list_workouts') }}">Back to workout sessions</a></p>
+    <p>Are you sure you want to delete this workout session and its recorded exercises?</p>
+    <dl>
+        <dt>Date</dt>
+        <dd>{{ workout.workout_date.strftime('%Y-%m-%d') }}</dd>
+        <dt>Rating</dt>
+        <dd>{{ workout.session_rating }}/10</dd>
+        <dt>Notes</dt>
+        <dd>{{ workout.notes or 'No notes' }}</dd>
+    </dl>
+    <form method="post" action="{{ url_for('workout_session.delete', workout_id=workout.workout_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Yes, delete workout session</button>
+        <a href="{{ url_for('workout_session.list_workouts') }}">Cancel</a>
+    </form>
+</main>
+</body>
+</html>
