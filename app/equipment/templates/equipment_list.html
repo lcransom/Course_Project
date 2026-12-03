@@ -1,5 +1,5 @@
 <!-- Authors: Levi Ransom, Roger Major
-     Date: 11/17/2026
+     Date: 12/03/2026
      File: equipment_list.html -->
 <!doctype html>
 <html lang="en">
@@ -11,6 +11,12 @@
 <body>
     <h1>Gym Equipment</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
+    <p><a href="{{ url_for('equipment.create') }}">Add equipment</a></p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="flash {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
     <!-- Submit filter, sort, and result-limit choices to the equipment route. -->
     <form method="get" action="{{ url_for('equipment.list_equipment') }}">
         <label for="category">Filter by category:</label>
@@ -51,6 +57,7 @@
                     <th>Name</th>
                     <th>Category</th>
                     <th>Target Muscle Focus</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,6 +66,11 @@
                         <td>{{ item.name }}</td>
                         <td>{{ item.category }}</td>
                         <td>{{ item.target_muscle_focus }}</td>
+                        <td>
+                            <a href="{{ url_for('equipment.edit', equipment_id=item.equipment_id) }}">Edit</a>
+                            |
+                            <a href="{{ url_for('equipment.delete_confirm', equipment_id=item.equipment_id) }}">Delete</a>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>

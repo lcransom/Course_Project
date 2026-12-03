@@ -1,10 +1,11 @@
 # Authors: Levi Ransom
-# Date: 11/17/2026
+# Date: 12/03/2026
 # File: equipment_controller.py
-# Description: Handle equipment page requests and pass filter and sorting options to the manager.
+# Description: Handle equipment list and CRUD requests.
 
-from flask import render_template, request
+from flask import flash, redirect, render_template, request, url_for
 
+from app.equipment.forms import EquipmentForm
 from app.equipment.equipment_manager import EquipmentManager
 
 
@@ -34,3 +35,60 @@ class EquipmentController:
             limit=limit,
         )
         return render_template("equipment_list.html", equipment=equipment)
+
+    @staticmethod
+    def create():
+        form = EquipmentForm()
+        if form.validate_on_submit():
+            EquipmentManager.create_equipment(EquipmentController._form_data(form))
+            flash("Equipment added successfully.", "success")
+            return redirect(url_for("equipment.list_equipment"))
+        EquipmentController._flash_form_errors(form)
+        return render_template("equipment_form.html", form=form, action="create")
+
+    @staticmethod
+    def edit(equipment_id):
+        equipment = EquipmentManager.get_equipment(equipment_id)
+        form = EquipmentForm(obj=equipment)
+        if form.validate_on_submit():
+            EquipmentManager.update_equipment(
+                equipment_id, EquipmentController._form_data(form)
+            )
+            flash("Equipment updated successfully.", "success")
+            return redirect(url_for("equipment.list_equipment"))
+        EquipmentController._flash_form_errors(form)
+        return render_template(
+            "equipment_form.html",
+            form=form,
+            action="edit",
+            equipment=equipment,
+        )
+
+    @staticmethod
+    def delete_confirm(equipment_id):
+        equipment = EquipmentManager.get_equipment(equipment_id)
+        return render_template(
+            "equipment_confirm_delete.html", equipment=equipment
+        )
+
+    @staticmethod
+    def delete(equipment_id):
+        EquipmentManager.delete_equipment(equipment_id)
+        flash("Equipment deleted successfully.", "info")
+        return redirect(url_for("equipment.list_equipment"))
+
+    @staticmethod
+    def _form_data(form):
+        # Pass only model fields to the manager, excluding WTForms metadata.
+        return {
+            "name": form.name.data.strip(),
+            "category": form.category.data.strip(),
+            "target_muscle_focus": form.target_muscle_focus.data.strip(),
+        }
+
+    @staticmethod
+    def _flash_form_errors(form):
+        if request.method == "POST":
+            for field, errors in form.errors.items():
+                for error in errors:
+                    flash(f"{getattr(form, field).label.text}: {error}", "error")

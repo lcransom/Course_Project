@@ -1,19 +1,46 @@
 # Authors: Levi Ransom, Roger Major
-# Date: 11/17/2026
+# Date: 12/03/2026
 # File: equipment_manager.py
-# Description: Retrieve all equipment or filter records by category.
+# Description: Retrieve and alter equipment records with SQLAlchemy ORM methods.
 
 from typing import NoReturn
 
 from flask import abort
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.equipment.equipment_exceptions import EquipmentDataError
+from app.equipment.equipment_exceptions import (
+    EquipmentDataError,
+    EquipmentNotFoundError,
+)
 from app.equipment.models import Equipment
 from extensions import db
 
 
 class EquipmentManager:
+    @staticmethod
+    def handle_exceptions(error) -> NoReturn:
+        """Roll back failed operations and send errors to Flask's handlers."""
+        db.session.rollback()
+        if isinstance(error, EquipmentNotFoundError):
+            abort(404, description=str(error))
+        if isinstance(error, (EquipmentDataError, SQLAlchemyError)):
+            abort(
+                500,
+                description=(
+                    "The equipment operation could not be completed. "
+                    "Please try again."
+                ),
+            )
+        abort(500, description="An unexpected equipment error occurred.")
+
+    @staticmethod
+    def _get_or_raise(equipment_id):
+        equipment = db.session.get(Equipment, equipment_id)
+        if equipment is None:
+            raise EquipmentNotFoundError(
+                f"No equipment record was found with id {equipment_id}."
+            )
+        return equipment
 
     @staticmethod
     def get_all_equipment(category=None, sort_by="name", sort_order="asc", limit=None):
@@ -37,17 +64,51 @@ class EquipmentManager:
                 statement = statement.limit(limit)
 
             return db.session.scalars(statement).all()
-        except Exception as e:
-            EquipmentManager.handle_exceptions(e)
+        except Exception as error:
+            EquipmentManager.handle_exceptions(error)
 
-            @staticmethod
-            def handle_exceptions(e) -> NoReturn:
-                """Centralized exception handler for the Equipment domain."""
-                db.session.rollback()
-                if isinstance(e, EquipmentDataError):
-                    abort(500, description=str(e))
-                elif isinstance(e, SQLAlchemyError):
-                    abort(500, description=f"A database error has occurred: {str(e)}")
-                else:
-                    abort(500, description=str(e))
+    @staticmethod
+    def get_equipment(equipment_id):
+        """Return one equipment record or raise a not-found error."""
+        try:
+            return EquipmentManager._get_or_raise(equipment_id)
+        except Exception as error:
+            EquipmentManager.handle_exceptions(error)
 
+    @staticmethod
+    def create_equipment(data):
+        """Add and commit a new equipment record using the ORM."""
+        try:
+            equipment = Equipment(
+                name=data["name"],
+                category=data["category"],
+                target_muscle_focus=data["target_muscle_focus"],
+            )
+            db.session.add(equipment)
+            db.session.commit()
+            return equipment.equipment_id
+        except Exception as error:
+            EquipmentManager.handle_exceptions(error)
+
+    @staticmethod
+    def update_equipment(equipment_id, data):
+        """Update and commit an equipment record using the ORM."""
+        try:
+            equipment = EquipmentManager._get_or_raise(equipment_id)
+            equipment.name = data["name"]
+            equipment.category = data["category"]
+            equipment.target_muscle_focus = data["target_muscle_focus"]
+            db.session.commit()
+            return equipment
+        except Exception as error:
+            EquipmentManager.handle_exceptions(error)
+
+    @staticmethod
+    def delete_equipment(equipment_id):
+        """Delete and commit an equipment record using the ORM."""
+        try:
+            equipment = EquipmentManager._get_or_raise(equipment_id)
+            db.session.delete(equipment)
+            db.session.commit()
+        except Exception as error:
+            EquipmentManager.handle_exceptions(error)
