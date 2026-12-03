@@ -1,0 +1,62 @@
+<!-- Authors: Levi Ransom, Roger Major
+     Date: 12/03/2026
+     File: muscle_group_form.html -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if action == "edit" %}Edit{% else %}Create{% endif %} Muscle Group</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='muscle_group.css') }}">
+</head>
+<body>
+    <h1>{% if action == "edit" %}Edit{% else %}Create{% endif %} Muscle Group</h1>
+    <p><a href="{{ url_for('muscle_group.list_muscle_groups') }}">Back to list</a></p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="flash {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="post" class="muscle-group-form">
+        {{ form.hidden_tag() }}
+
+        <p>
+            {{ form.name.label }}<br>
+            {{ form.name(size=40) }}
+        </p>
+        <p>
+            {{ form.target_region.label }}<br>
+            {{ form.target_region(size=40) }}
+        </p>
+        <p>
+            {{ form.description.label }}<br>
+            {{ form.description(rows=4, cols=40) }}
+        </p>
+        <p>{{ form.submit() }}</p>
+    </form>
+
+    <!-- Related Exercises and Equipment (Read-Only) -->
+    <div style="margin-top: 40px;">
+        <h2>Related Exercises and Equipment</h2>
+
+        {% if action == "edit" and group and group.exercises %}
+            <ul>
+                {% for exercise in group.exercises %}
+                    <li>
+                        <strong>{{ exercise.name }}</strong>
+                        ({{ exercise.mechanic_type }}, {{ exercise.difficulty_level }})
+                        — Equipment: {{ exercise.equipment.name }} ({{ exercise.equipment.category }})
+                    </li>
+                {% endfor %}
+            </ul>
+        {% elif action == "edit" %}
+            <p>No exercises are associated with this muscle group.</p>
+        {% else %}
+            <p><em>Save this muscle group first to add and view related exercises.</em></p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

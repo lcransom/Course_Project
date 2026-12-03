@@ -1,5 +1,5 @@
 <!-- Authors: Levi Ransom, Roger Major, Rithik Saini
-     Date: 11/17/2026
+     Date: 12/03/2026
      File: muscle_group_list.html -->
 <!doctype html>
 <html lang="en">
@@ -12,6 +12,18 @@
 <body>
     <h1>Muscle Groups</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="flash {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <p>
+        <a class="button" href="{{ url_for('muscle_group.create') }}">
+            + Create New Muscle Group
+        </a>
+    </p>
 
     <form method="get"
           action="{{ url_for('muscle_group.list_muscle_groups') }}"
@@ -47,6 +59,7 @@
                     <th>Target Region</th>
                     <th>Description</th>
                     <th>Related Exercises and Equipment</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -55,7 +68,6 @@
                         <td>{{ muscle_group.name }}</td>
                         <td>{{ muscle_group.target_region }}</td>
                         <td>{{ muscle_group.description }}</td>
-                        <!-- Display related exercises and equipment through ORM relationships. -->
                         <td>
                             {% if muscle_group.exercises %}
                                 <ul>
@@ -74,6 +86,11 @@
                                 No exercises are associated with this
                                 muscle group.
                             {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('muscle_group.edit', group_id=muscle_group.muscle_group_id) }}">Edit</a>
+                            |
+                            <a href="{{ url_for('muscle_group.delete_confirm', group_id=muscle_group.muscle_group_id) }}">Delete</a>
                         </td>
                     </tr>
                 {% endfor %}

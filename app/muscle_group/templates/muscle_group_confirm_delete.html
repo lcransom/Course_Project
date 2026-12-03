@@ -1,0 +1,64 @@
+<!-- Author: Roger Major
+     Date: 12/03/2026
+     File: muscle_group_confirm_delete.html -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Delete Muscle Group</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='muscle_group.css') }}">
+</head>
+<body>
+    <h1>Delete Muscle Group</h1>
+    <p><a href="{{ url_for('muscle_group.list_muscle_groups') }}">Back to list</a></p>
+
+    <p>Are you sure you want to delete this muscle group?</p>
+
+    <!-- Updated table to show all 4 columns -->
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Target Region</th>
+                <th>Description</th>
+                <th>Related Exercises and Equipment</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ group.name }}</td>
+                <td>{{ group.target_region }}</td>
+                <td>{{ group.description }}</td>
+                <td>
+                    {% if group.exercises %}
+                        <ul>
+                            {% for exercise in group.exercises %}
+                                <li>
+                                    <strong>{{ exercise.name }}</strong>
+                                    ({{ exercise.mechanic_type }},
+                                    {{ exercise.difficulty_level }})
+                                    — Equipment:
+                                    {{ exercise.equipment.name }}
+                                    ({{ exercise.equipment.category }})
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        No exercises are associated with this muscle group.
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <form method="post"
+          action="{{ url_for('muscle_group.delete', group_id=group.muscle_group_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger-button">Yes, Delete</button>
+        <a href="{{ url_for('muscle_group.list_muscle_groups') }}">Cancel</a>
+    </form>
+</body>
+</html>

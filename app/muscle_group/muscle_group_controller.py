@@ -1,14 +1,18 @@
 # Authors: Levi Ransom, Roger Major, Rithik Saini
-# Date: 11/17/2026
+# Date: 12/03/2026
 # File: muscle_group_controller.py
-# Description: Load muscle group data and render the muscle group page.
+# Description: Handle muscle group list, search, create, edit, and delete.
 
-from flask import render_template, request
+from flask import flash, redirect, render_template, request, url_for
 
+from app.muscle_group.forms import MuscleGroupForm
 from app.muscle_group.muscle_group_manager import MuscleGroupManager
 
 
 class MuscleGroupController:
+
+
+
     @staticmethod
     def list_muscle_groups():
         search_query = request.args.get("search", "").strip()
@@ -18,3 +22,71 @@ class MuscleGroupController:
             muscle_groups=muscle_groups,
             search_query=search_query,
         )
+
+
+
+    @staticmethod
+    def create():
+        form = MuscleGroupForm()
+
+        if form.validate_on_submit():
+            # Strip WTForms-specific fields before passing to the manager
+            data = form.data.copy()
+            data.pop("submit", None)
+            data.pop("csrf_token", None)
+
+            MuscleGroupManager.create_muscle_group(data)
+            flash("Muscle group created successfully!", "success")
+            return redirect(url_for("muscle_group.list_muscle_groups"))
+        elif request.method == "POST":
+            for field, errors in form.errors.items():
+                for error in errors:
+                    flash(f"{getattr(form, field).label.text}: {error}", "error")
+
+        return render_template(
+            "muscle_group_form.html",
+            form=form,
+            action="create",
+        )
+
+
+
+    @staticmethod
+    def edit(group_id):
+        group = MuscleGroupManager.get_muscle_group(group_id)
+        form = MuscleGroupForm(obj=group)
+
+        if form.validate_on_submit():
+            updated_data = {
+                k: v for k, v in form.data.items()
+                if k not in ["submit", "csrf_token"]
+            }
+            MuscleGroupManager.update_muscle_group(group_id, updated_data)
+            flash("Muscle group updated successfully!", "info")
+            return redirect(url_for("muscle_group.list_muscle_groups"))
+        elif request.method == "POST":
+            for field, errors in form.errors.items():
+                for error in errors:
+                    flash(f"{getattr(form, field).label.text}: {error}", "error")
+
+        return render_template(
+            "muscle_group_form.html",
+            form=form,
+            action="edit",
+            group=group,
+        )
+
+
+
+    @staticmethod
+    def delete_confirm(group_id):
+        """Show the confirmation page (GET only)."""
+        group = MuscleGroupManager.get_muscle_group(group_id)
+        return render_template("muscle_group_confirm_delete.html", group=group)
+
+    @staticmethod
+    def delete(group_id):
+        """Perform the actual delete (POST only)."""
+        MuscleGroupManager.delete_muscle_group(group_id)
+        flash("Muscle group deleted successfully!", "info")
+        return redirect(url_for("muscle_group.list_muscle_groups"))
