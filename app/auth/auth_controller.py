@@ -1,3 +1,5 @@
+# Authors: Levi Ransom, Roger Major, Rithik Saini
+
 from urllib.parse import urlsplit
 
 from flask import flash, redirect, render_template, request, url_for
@@ -14,7 +16,7 @@ class AuthController:
             return redirect(url_for("index"))
         form = RegistrationForm()
         if form.validate_on_submit():
-            user = AuthManager.create_account(
+            user = AuthManager.register_user(
                 form.username.data,
                 form.email.data,
                 form.password.data,
@@ -31,8 +33,10 @@ class AuthController:
             return redirect(url_for("index"))
         form = LoginForm()
         if form.validate_on_submit():
-            user = AuthManager.authenticate(form.username.data, form.password.data)
-            login_user(user)
+            user = AuthManager.authenticate_user(
+                form.username.data, form.password.data
+            )
+            login_user(user, remember=form.remember.data)
             flash("You are now logged in.", "success")
             destination = request.args.get("next")
             if destination and AuthController._is_safe_destination(destination):

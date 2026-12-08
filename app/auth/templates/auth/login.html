@@ -10,6 +10,7 @@
         {{ form.hidden_tag() }}
         <p>{{ form.username.label }}{{ form.username(autocomplete="username", required=true) }}</p>
         <p>{{ form.password.label }}{{ form.password(autocomplete="current-password", required=true) }}</p>
+        <p>{{ form.remember() }} {{ form.remember.label }}</p>
         {{ form.submit(class="button") }}
     </form>
     <p class="form-footer">New to FitTrack? <a href="{{ url_for('auth.register') }}">Create an account</a></p>

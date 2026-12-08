@@ -12,7 +12,6 @@
     <p><a href="{{ url_for('equipment.list_equipment') }}">Back to equipment</a></p>
 
     <form method="post" class="equipment-form">
-        <!-- Include the CSRF token required for protected form submissions. -->
         {{ form.hidden_tag() }}
         <p>
             {{ form.name.label }}

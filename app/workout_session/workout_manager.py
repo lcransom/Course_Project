@@ -122,7 +122,6 @@ class WorkoutManager:
 
     @staticmethod
     def delete_workout_session(workout_id, user_id, is_admin=False):
-        """Delete all entries and the workout together in one transaction."""
         try:
             workout = WorkoutManager._get_or_raise(workout_id, user_id, is_admin)
             related_exercises = db.session.scalars(
@@ -319,8 +318,9 @@ class WorkoutManager:
             workout.photo_path = filename
             db.session.commit()
             return workout
-        except WorkoutNotFoundError as error:
-            WorkoutManager.handle_exceptions(error)
+        except WorkoutNotFoundError:
+            db.session.rollback()
+            raise
         except SQLAlchemyError as error:
             WorkoutManager.handle_exceptions(error)
 
@@ -338,7 +338,6 @@ class WorkoutManager:
 
     @staticmethod
     def handle_exceptions(error):
-        """Roll back failed operations and expose expected errors safely."""
         db.session.rollback()
         if isinstance(error, WorkoutNotFoundError):
             abort(404, description=str(error))

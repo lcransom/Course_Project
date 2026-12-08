@@ -34,12 +34,12 @@ New registrations receive the regular `user` role. Create an administrator from 
 flask --app "app:create_app" create-admin
 ```
 
-The administrator can maintain the equipment and muscle-group catalog. All account passwords are stored as Werkzeug scrypt hashes; the original password is never saved.
+The administrator can maintain the equipment and muscle-group catalog. Account passwords are stored as Flask-Bcrypt hashes; the original password is never saved. Accounts created with the earlier scrypt scheme need a password reset or recreation before they can log in.
 
 ### Account access
 
 - `/auth/register` — create a regular user account.
-- `/auth/login` and `/auth/logout` — start or end the Flask-Login session.
+- `/auth/login` and `/auth/logout` — start or end the Flask-Login session; login offers an optional remember-me cookie.
 - Workout sessions and their entries are private to the owner; administrators can view all sessions.
 - Equipment and muscle-group lists remain available for browsing. Only administrators can create, edit, or delete catalog records.
 - Workout routes require login. CSRF protection applies to forms and state-changing routes.
@@ -71,7 +71,7 @@ Search muscle group names, target regions, and descriptions with one or more wor
 /muscle-groups?search=upper%20body
 ```
 
-### Manual verification
+### Testing instructions
 
 Register a regular account, log in, start a Push/Pull/Legs workout and add an exercise with sets, reps, and weight. Try a Cardio session with duration and distance, edit and remove entries, and upload a progress photo. Confirm a second account cannot open the first account's workout or photo. Confirm regular accounts cannot access catalog CRUD routes and an administrator can. Also check invalid form values, duplicate registration, invalid credentials, oversized or unsupported photos, filtering/sorting/searching, protected catalog deletion, and deletion of related workout entries.
 
@@ -83,7 +83,7 @@ The database contains `users`, `muscle_group`, `equipment`, `exercise`, `workout
 
 ```text
 app/
-  auth/                   User model, authentication manager/controller, routes, forms, templates
+  auth/                   User model, authentication manager/controller, auth tools, routes, forms, templates
   core/models.py          Exercise and WorkoutExercise models
   equipment/              Equipment model, manager, controller, routes, forms, templates
   muscle_group/           Muscle Group model, manager, controller, routes, forms, templates
@@ -96,6 +96,7 @@ app.py                    Application entry point
 instance/
   strength_training.db    SQLite database with sample records
 requirements.txt          Python dependencies
+Phase5-documentation.docx Phase 5 requirement checklist
 ```
 
 ## Project phases
@@ -105,8 +106,8 @@ requirements.txt          Python dependencies
 - **Phase 3:** Filtering, sorting, searching, and displaying related data.
 - **Phase 4:** Create, update, and delete operations for Muscle Groups, Equipment, and Workout Sessions.
 
-Phase 4 refinements add consistent navigation and responsive styling and place each domain manager's centralized exception handler after its CRUD methods. Phase 5 adds authentication, role-based catalog administration, per-user workout privacy, detailed strength/cardio logging, and private progress-photo uploads. See `Phase5-documentation.md` for the implementation and verification notes.
+Phase 4 refinements add consistent navigation and responsive styling and place each domain manager's centralized exception handler after its CRUD methods. Phase 5 adds authentication, role-based catalog administration, per-user workout privacy, detailed strength/cardio logging, and private progress-photo uploads. See `Phase5-documentation.docx` for the completed Phase 5 requirement checklist.
 
 ## Submission packaging
 
-For the Canvas ZIP, copy the project to a clean folder and remove `.venv/`, `.idea/`, `__pycache__/`, `*.pyc`, and other editor/build artifacts from that copy. Keep the source, `requirements.txt`, `README.md`, `Phase5-documentation.md`, and `instance/strength_training.db`, then ZIP the entire cleaned project folder.
+For the Canvas ZIP, copy the project to a clean folder and remove `.git/`, `.venv/`, `.idea/`, `__pycache__/`, `*.pyc`, and other editor/build artifacts from that copy. Keep the source, `requirements.txt`, `README.md`, `Phase5-documentation.docx`, and `instance/strength_training.db`, then ZIP the entire cleaned project folder.

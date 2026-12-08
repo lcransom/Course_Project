@@ -1,16 +1,16 @@
-# Authors: Levi Ransom, Roger Major
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: muscle_group_exceptions.py
 # Description: Define muscle group exceptions for data access and missing records.
 
 
 class MuscleGroupDataError(Exception):
-    """Raised when muscle group records cannot be loaded or saved."""
+    pass
 
 
 class MuscleGroupNotFoundError(Exception):
-    """Raised when a muscle group record cannot be found by id."""
+    pass
 
 
 class MuscleGroupInUseError(Exception):
-    """Raised when a muscle group is still referenced by exercises."""
+    pass

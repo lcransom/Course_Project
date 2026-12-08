@@ -1,3 +1,5 @@
+# Authors: Levi Ransom, Roger Major, Rithik Saini
+
 from flask_login import login_required
 
 from app.auth import auth_bp

@@ -15,7 +15,6 @@ from flask import (
 )
 from flask_login import current_user
 from wtforms import SelectChoice
-from werkzeug.exceptions import HTTPException
 
 from app.auth.auth_exceptions import AccessDeniedError
 from app.workout_session.forms import (
@@ -24,7 +23,10 @@ from app.workout_session.forms import (
     WorkoutSessionForm,
 )
 from app.workout_session.workout_manager import WorkoutManager
-from app.workout_session.workout_exceptions import WorkoutDataError
+from app.workout_session.workout_exceptions import (
+    WorkoutDataError,
+    WorkoutNotFoundError,
+)
 from app.workout_session.photo_storage import (
     PhotoUploadError,
     ProgressPhotoStorage,
@@ -292,8 +294,10 @@ class WorkoutController:
                 current_user.is_admin,
                 filename,
             )
-        except (WorkoutDataError, AccessDeniedError, HTTPException):
+        except (WorkoutDataError, AccessDeniedError, WorkoutNotFoundError) as error:
             ProgressPhotoStorage.delete(filename, folder)
+            if isinstance(error, WorkoutNotFoundError):
+                abort(404, description=str(error))
             raise
         if old_filename:
             ProgressPhotoStorage.delete(old_filename, folder)

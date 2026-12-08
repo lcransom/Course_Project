@@ -21,7 +21,6 @@
         <dd>{{ equipment.target_muscle_focus }}</dd>
     </dl>
 
-    <!-- Deletion is submitted by POST and protected by Flask-WTF CSRF. -->
     <form method="post"
           action="{{ url_for('equipment.delete', equipment_id=equipment.equipment_id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

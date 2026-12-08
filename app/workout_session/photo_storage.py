@@ -1,10 +1,12 @@
+# Authors: Levi Ransom, Roger Major, Rithik Saini
+
 import os
 import secrets
 from pathlib import Path
 
 
 class PhotoUploadError(Exception):
-    """Raised when an uploaded progress photo is unsupported or invalid."""
+    pass
 
 
 class ProgressPhotoStorage:

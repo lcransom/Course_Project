@@ -4,8 +4,8 @@
 # Description: Define workout session data access and missing-record exceptions.
 
 class WorkoutDataError(Exception):
-    """Raised when workout session records cannot be loaded or saved."""
+    pass
 
 
 class WorkoutNotFoundError(Exception):
-    """Raised when a workout session cannot be found by id."""
+    pass

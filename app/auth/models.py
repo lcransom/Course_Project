@@ -1,7 +1,8 @@
-from flask_login import UserMixin
-from werkzeug.security import check_password_hash, generate_password_hash
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 
-from extensions import db
+from flask_login import UserMixin
+
+from extensions import bcrypt, db
 
 
 class User(UserMixin, db.Model):
@@ -23,7 +24,9 @@ class User(UserMixin, db.Model):
         return self.role == "admin"
 
     def set_password(self, password):
-        self.password_hash = generate_password_hash(password, method="scrypt")
+        self.password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
 
     def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+        if not self.password_hash.startswith("$2"):
+            return False
+        return bcrypt.check_password_hash(self.password_hash, password)

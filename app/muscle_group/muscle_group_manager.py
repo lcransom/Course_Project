@@ -1,4 +1,4 @@
-# Authors:  Roger Major, levi Ransom
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: muscle_group_manager.py
 # Description: Retrieve, search, create, update, and delete muscle group records.
@@ -57,7 +57,6 @@ class MuscleGroupManager:
 
     @staticmethod
     def get_muscle_group(group_id):
-        """Fetch a single muscle group by id. Raises NotFound if missing."""
         try:
             group = db.session.get(MuscleGroup, group_id)
             if not group:
@@ -72,7 +71,6 @@ class MuscleGroupManager:
 
     @staticmethod
     def create_muscle_group(data):
-        """Create a new muscle group record using the ORM."""
         try:
             new_group = MuscleGroup(
                 name=data["name"],
@@ -89,7 +87,6 @@ class MuscleGroupManager:
 
     @staticmethod
     def update_muscle_group(group_id, data):
-        """Update an existing muscle group record using the ORM."""
         try:
             group = db.session.get(MuscleGroup, group_id)
             if not group:
@@ -108,7 +105,6 @@ class MuscleGroupManager:
 
     @staticmethod
     def delete_muscle_group(group_id):
-        """Delete a muscle group record using the ORM."""
         try:
             group = db.session.get(MuscleGroup, group_id)
             if not group:
@@ -135,7 +131,6 @@ class MuscleGroupManager:
 
     @staticmethod
     def handle_exceptions(e) -> NoReturn:
-        """Centralized exception handler for the Muscle Group domain."""
         db.session.rollback()
         if isinstance(e, MuscleGroupNotFoundError):
             abort(404, description=str(e))

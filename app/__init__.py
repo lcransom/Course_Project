@@ -1,4 +1,4 @@
-# Authors: Levi Ransom, Roger Major
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: __init__.py
 # Description: Create the Flask application, register routes, and configure error handling.
@@ -19,7 +19,7 @@ from app.auth.auth_exceptions import (
 )
 from app.auth.auth_manager import AuthManager
 from database import initialize_database, migrate_existing_schema
-from extensions import db, login_manager
+from extensions import bcrypt, db, login_manager
 
 
 def create_app(test_config=None):
@@ -29,6 +29,7 @@ def create_app(test_config=None):
         raise RuntimeError("Set the SECRET_KEY environment variable in production.")
     app.config.from_mapping(
         SECRET_KEY=secret_key or "fittrack-development-key-change-before-deployment",
+        BCRYPT_HANDLE_LONG_PASSWORDS=True,
         MAX_CONTENT_LENGTH=4 * 1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -39,17 +40,9 @@ def create_app(test_config=None):
         app.config.update(test_config)
     CSRFProtect(app)
     initialize_database(app)
+    bcrypt.init_app(app)
     login_manager.init_app(app)
-    login_manager.login_view = "auth.login"
-    login_manager.login_message = "Please log in to access your workouts."
-    login_manager.login_message_category = "info"
-
-    @login_manager.user_loader
-    def load_user(user_id):
-        try:
-            return AuthManager.get_user_by_id(int(user_id))
-        except (TypeError, ValueError):
-            return None
+    from app.auth import auth_tools
 
     from app.muscle_group.models import MuscleGroup
     from app.equipment.models import Equipment
@@ -131,9 +124,8 @@ def create_app(test_config=None):
     @click.option("--email", prompt=True)
     @click.password_option(confirmation_prompt=True)
     def create_admin(username, email, password):
-        """Create an administrator account without exposing credentials."""
         try:
-            user = AuthManager.create_account(
+            user = AuthManager.register_user(
                 username, email, password, role="admin"
             )
         except AuthError as error:

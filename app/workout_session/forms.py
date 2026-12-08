@@ -1,4 +1,4 @@
-# Authors: Rithik Saini
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: forms.py
 # Description: Define validated fields for creating and editing workout sessions.

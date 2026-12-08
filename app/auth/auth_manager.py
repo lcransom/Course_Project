@@ -1,3 +1,5 @@
+# Authors: Levi Ransom, Roger Major, Rithik Saini
+
 from email_validator import EmailNotValidError, validate_email
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -16,7 +18,7 @@ from extensions import db
 
 class AuthManager:
     @staticmethod
-    def create_account(username, email, password, role="user"):
+    def register_user(username, email, password, role="user"):
         normalized_username = username.strip()
         if role not in {"user", "admin"}:
             raise AccountInputError("The selected account role is not valid.")
@@ -73,7 +75,7 @@ class AuthManager:
             AuthManager.handle_exceptions(error)
 
     @staticmethod
-    def authenticate(username, password):
+    def authenticate_user(username, password):
         try:
             user = db.session.scalar(
                 db.select(User).where(

@@ -1,4 +1,4 @@
-# Authors: Levi Ransom, Roger Major
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 10/29/26
 # File: database.py
 # Description: Initialize the database
@@ -16,8 +16,8 @@ def initialize_database(app):
     db.init_app(app)
 
 
+# Add Phase 5 columns without dropping existing Phase 4 records.
 def migrate_existing_schema():
-    """Add Phase 5 columns without dropping existing Phase 4 records."""
     inspector = inspect(db.engine)
     if "workout_session" not in inspector.get_table_names():
         return

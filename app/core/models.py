@@ -1,4 +1,4 @@
-# Authors: Levi Ransom, Roger Major
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 11/17/2026
 # File: models.py
 # Description: Define exercise and workout-exercise database models and relationships.

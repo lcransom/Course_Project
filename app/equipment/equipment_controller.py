@@ -1,4 +1,4 @@
-# Authors: Levi Ransom
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: equipment_controller.py
 # Description: Handle equipment list and CRUD requests.

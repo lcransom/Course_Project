@@ -1,4 +1,4 @@
-# Authors: Roger Major
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: forms.py
 # Description: Define the WTForm for creating and editing muscle groups.

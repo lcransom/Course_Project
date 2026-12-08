@@ -81,13 +81,13 @@ class MuscleGroupController:
 
     @staticmethod
     def delete_confirm(group_id):
-        """Show the confirmation page (GET only)."""
+        # Render the GET-only confirmation page.
         group = MuscleGroupManager.get_muscle_group(group_id)
         return render_template("muscle_group_confirm_delete.html", group=group)
 
     @staticmethod
     def delete(group_id):
-        """Perform the actual delete (POST only)."""
+        # The route only accepts POST to perform the deletion.
         try:
             MuscleGroupManager.delete_muscle_group(group_id)
         except MuscleGroupInUseError:

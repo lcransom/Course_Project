@@ -1,4 +1,4 @@
-# Authors: Levi Ransom, Roger Major
+# Authors: Levi Ransom, Roger Major, Rithik Saini
 # Date: 12/03/2026
 # File: equipment_manager.py
 # Description: Retrieve and alter equipment records with SQLAlchemy ORM methods.
@@ -65,7 +65,6 @@ class EquipmentManager:
 
     @staticmethod
     def create_equipment(data):
-        """Add and commit a new equipment record using the ORM."""
         try:
             equipment = Equipment(
                 name=data["name"],
@@ -120,7 +119,6 @@ class EquipmentManager:
 
     @staticmethod
     def handle_exceptions(error) -> NoReturn:
-        """Roll back failed operations and translate expected data errors."""
         db.session.rollback()
         if isinstance(error, EquipmentNotFoundError):
             abort(404, description=str(error))
