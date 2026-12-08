@@ -1,15 +1,13 @@
-<!-- Authors: Levi Ransom, Roger Major, Rithik Saini
-     Date: 12/03/2026
-     File: muscle_group_list.html -->
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Muscle Groups</title>
+{% extends "base.html" %}
+
+{% block title %}Muscle Groups{% endblock %}
+
+{% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='muscle_group.css') }}">
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
+<main class="content-panel">
     <h1>Muscle Groups</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
 
@@ -99,5 +97,5 @@
     {% else %}
         <p>No muscle groups have been added yet.</p>
     {% endif %}
-</body>
-</html>
+</main>
+{% endblock %}

@@ -1,14 +1,11 @@
-<!-- Authors: Levi Ransom, Roger Major
-     Date: 12/03/2026
-     File: 500.html -->
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>Server Error</title>
-</head>
-<body>
+{% extends "base.html" %}
+
+{% block title %}Server Error{% endblock %}
+
+{% block content %}
+<main class="content-panel">
     <h1>Oops! Something went wrong.</h1>
     <p>{{ error.description if error else "We are having trouble connecting to the database. Please try again later." }}</p>
-</body>
-</html>
+    <p><a href="{{ url_for('index') }}">Return home</a></p>
+</main>
+{% endblock %}

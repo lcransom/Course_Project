@@ -20,20 +20,6 @@ from extensions import db
 
 class EquipmentManager:
     @staticmethod
-    def handle_exceptions(error) -> NoReturn:
-        """Roll back failed operations and translate expected data errors."""
-        db.session.rollback()
-        if isinstance(error, EquipmentNotFoundError):
-            abort(404, description=str(error))
-        if isinstance(error, SQLAlchemyError):
-            raise EquipmentDataError(
-                "The equipment operation could not be completed. Please try again."
-            ) from error
-        if isinstance(error, EquipmentDataError):
-            abort(500, description=str(error))
-        raise error
-
-    @staticmethod
     def _get_or_raise(equipment_id):
         equipment = db.session.get(Equipment, equipment_id)
         if equipment is None:
@@ -131,3 +117,17 @@ class EquipmentManager:
             EquipmentManager.handle_exceptions(error)
         except SQLAlchemyError as error:
             EquipmentManager.handle_exceptions(error)
+
+    @staticmethod
+    def handle_exceptions(error) -> NoReturn:
+        """Roll back failed operations and translate expected data errors."""
+        db.session.rollback()
+        if isinstance(error, EquipmentNotFoundError):
+            abort(404, description=str(error))
+        if isinstance(error, SQLAlchemyError):
+            raise EquipmentDataError(
+                "The equipment operation could not be completed. Please try again."
+            ) from error
+        if isinstance(error, EquipmentDataError):
+            abort(500, description=str(error))
+        raise error

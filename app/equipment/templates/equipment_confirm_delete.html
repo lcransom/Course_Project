@@ -1,15 +1,12 @@
-<!-- Author: Levi Ransom
-     Date: 12/03/2026
-     File: equipment_confirm_delete.html -->
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Delete Equipment</title>
+{% extends "base.html" %}
+
+{% block title %}Delete Equipment{% endblock %}
+
+{% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='equipment.css') }}">
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
 <main class="equipment-page">
     <h1>Delete Equipment</h1>
     <p><a href="{{ url_for('equipment.list_equipment') }}">Back to equipment</a></p>
@@ -32,5 +29,4 @@
         <a href="{{ url_for('equipment.list_equipment') }}">Cancel</a>
     </form>
 </main>
-</body>
-</html>
+{% endblock %}

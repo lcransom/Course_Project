@@ -1,21 +1,30 @@
-<!-- Authors: Levi Ransom, Roger Major
-     Date: 11/17/2026
-     File: index.html -->
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FitTrack</title>
-</head>
-<body>
-    <h1>FitTrack</h1>
-    <nav aria-label="Main navigation">
-        <ul>
-            <li><a href="{{ url_for('muscle_group.list_muscle_groups') }}">Muscle groups</a></li>
-            <li><a href="{{ url_for('equipment.list_equipment') }}">Equipment</a></li>
-            <li><a href="{{ url_for('workout_session.list_workouts') }}">Workout sessions</a></li>
-        </ul>
-    </nav>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+    <p class="home-kicker">Your training, in focus</p>
+    <h1>Build a stronger picture of your progress.</h1>
+    <p>Keep your training organized in one place. Manage your equipment and muscle groups, then log each workout as you go.</p>
+</section>
+
+<h2 class="home-section-heading">Your training workspace</h2>
+<section class="feature-grid" aria-label="FitTrack sections">
+    <article class="feature-card">
+        <h3>Muscle groups</h3>
+        <p>Browse, search, and organize the muscle groups behind your training.</p>
+        <a class="button" href="{{ url_for('muscle_group.list_muscle_groups') }}">Explore muscle groups</a>
+    </article>
+    <article class="feature-card">
+        <h3>Equipment</h3>
+        <p>Keep your gym equipment catalog easy to filter and manage.</p>
+        <a class="button" href="{{ url_for('equipment.list_equipment') }}">Explore equipment</a>
+    </article>
+    <article class="feature-card">
+        <h3>Workout sessions</h3>
+        <p>Log your training sessions and keep notes on how each one went.</p>
+        <a class="button" href="{{ url_for('workout_session.list_workouts') }}">View workouts</a>
+    </article>
+</section>
+{% endblock %}

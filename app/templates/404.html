@@ -1,15 +1,11 @@
-<!-- Authors: Levi Ransom, Roger Major
-     Date: 12/03/2026
-     File: 404.html -->
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>Not Found</title>
-</head>
-<body>
+{% extends "base.html" %}
+
+{% block title %}Not Found{% endblock %}
+
+{% block content %}
+<main class="content-panel">
     <h1>Not Found</h1>
     <p>{{ error.description if error else "The record you are looking for does not exist or was deleted." }}</p>
     <p><a href="{{ url_for('index') }}">Return home</a></p>
-</body>
-</html>
+</main>
+{% endblock %}

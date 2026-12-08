@@ -16,21 +16,6 @@ from extensions import db
 
 
 class WorkoutManager:
-
-    @staticmethod
-    def handle_exceptions(error):
-        """Roll back failed operations and expose expected errors safely."""
-        db.session.rollback()
-        if isinstance(error, WorkoutNotFoundError):
-            abort(404, description=str(error))
-        if isinstance(error, SQLAlchemyError):
-            raise WorkoutDataError(
-                "The workout session could not be saved. Please try again."
-            ) from error
-        if isinstance(error, WorkoutDataError):
-            raise error
-        raise error
-
     @staticmethod
     def _get_or_raise(workout_id):
         workout = db.session.get(WorkoutSession, workout_id)
@@ -109,4 +94,18 @@ class WorkoutManager:
             WorkoutManager.handle_exceptions(error)
         except SQLAlchemyError as error:
             WorkoutManager.handle_exceptions(error)
+
+    @staticmethod
+    def handle_exceptions(error):
+        """Roll back failed operations and expose expected errors safely."""
+        db.session.rollback()
+        if isinstance(error, WorkoutNotFoundError):
+            abort(404, description=str(error))
+        if isinstance(error, SQLAlchemyError):
+            raise WorkoutDataError(
+                "The workout session could not be saved. Please try again."
+            ) from error
+        if isinstance(error, WorkoutDataError):
+            raise error
+        raise error
 

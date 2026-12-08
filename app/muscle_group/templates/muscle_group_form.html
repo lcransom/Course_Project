@@ -1,15 +1,13 @@
-<!-- Authors: Levi Ransom, Roger Major
-     Date: 12/03/2026
-     File: muscle_group_form.html -->
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% if action == "edit" %}Edit{% else %}Create{% endif %} Muscle Group</title>
+{% extends "base.html" %}
+
+{% block title %}{% if action == "edit" %}Edit{% else %}Create{% endif %} Muscle Group{% endblock %}
+
+{% block styles %}
     <link rel="stylesheet" href="{{ url_for('static', filename='muscle_group.css') }}">
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
+<main class="content-panel">
     <h1>{% if action == "edit" %}Edit{% else %}Create{% endif %} Muscle Group</h1>
     <p><a href="{{ url_for('muscle_group.list_muscle_groups') }}">Back to list</a></p>
 
@@ -58,5 +56,5 @@
         {% endif %}
     </div>
 
-</body>
-</html>
+</main>
+{% endblock %}

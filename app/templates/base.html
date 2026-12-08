@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FitTrack{% endblock %} | FitTrack</title>
+    {% block styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="FitTrack home">
+            <span class="brand-mark" aria-hidden="true">F</span>
+            <span>FitTrack</span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="{{ url_for('index') }}"
+               {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ url_for('muscle_group.list_muscle_groups') }}"
+               {% if request.endpoint and request.endpoint.startswith('muscle_group.') %}aria-current="page"{% endif %}>Muscle groups</a>
+            <a href="{{ url_for('equipment.list_equipment') }}"
+               {% if request.endpoint and request.endpoint.startswith('equipment.') %}aria-current="page"{% endif %}>Equipment</a>
+            <a href="{{ url_for('workout_session.list_workouts') }}"
+               {% if request.endpoint and request.endpoint.startswith('workout_session.') %}aria-current="page"{% endif %}>Workouts</a>
+        </nav>
+    </header>
+    <div class="page-shell">
+        {% block content %}{% endblock %}
+    </div>
+    <footer class="site-footer">Build strength. Track progress. Keep moving.</footer>
+</body>
+</html>

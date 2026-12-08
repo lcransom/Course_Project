@@ -65,8 +65,8 @@ app/
   equipment/              Equipment model, manager, controller, routes, forms, templates
   muscle_group/           Muscle Group model, manager, controller, routes, forms, templates
   workout_session/        Workout Session model, manager, controller, routes, forms, templates
-  static/                 CSS stylesheets
-  templates/              Home page and shared error pages
+  static/                 Shared and domain-specific CSS stylesheets
+  templates/              Shared base layout, home page, and error pages
 database.py               SQLite configuration
 extensions.py             Shared SQLAlchemy instance
 app.py                    Application entry point
@@ -81,3 +81,5 @@ requirements.txt          Python dependencies
 - **Phase 2:** Flask application structure, ORM models, and database-backed list pages.
 - **Phase 3:** Filtering, sorting, searching, and displaying related data.
 - **Phase 4:** Create, update, and delete operations for Muscle Groups, Equipment, and Workout Sessions.
+
+The Phase 4 refinement adds consistent navigation and responsive styling across the application, and places each domain manager's centralized exception handler after its CRUD methods.
