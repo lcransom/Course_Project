@@ -67,6 +67,7 @@ a:hover {
 .site-nav {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 6px;
 }
 
@@ -83,6 +84,28 @@ a:hover {
 .site-nav a[aria-current="page"] {
     background: #1d4350;
     color: #fff;
+}
+
+.nav-user {
+    padding: 8px 7px;
+    color: #b7d0d6;
+    font-size: 0.9rem;
+}
+
+.nav-logout {
+    margin: 0;
+}
+
+.site-nav .nav-button {
+    padding: 8px 12px;
+    border: 1px solid #41616c;
+    background: transparent;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.site-nav .nav-button:hover {
+    background: #1d4350;
 }
 
 .page-shell {
@@ -223,21 +246,284 @@ a:focus-visible {
     font-weight: 650;
 }
 
-.error-message,
-.flash.error {
+.error-message {
     color: #a12b35;
 }
 
-.flash.success {
-    color: #147047;
+.flash-message {
+    padding: 10px 14px;
+    border: 1px solid #c8d6dc;
+    border-radius: 8px;
+    background: #fff;
 }
 
-.flash.info {
-    color: #17637a;
+.flash-message.error {
+    border-color: #e7b9bd;
+    background: #fff5f5;
 }
 
-.flash {
+.flash-message.success {
+    border-color: #b8dfc7;
+    background: #f0fbf4;
+}
+
+.flash-message.info {
+    border-color: #bdd9e4;
+    background: #f1f8fb;
+}
+
+.stacked-form {
+    max-width: 680px;
+}
+
+.stacked-form p,
+.entry-form p {
+    display: grid;
+    gap: 5px;
+    margin: 0 0 16px;
+}
+
+.stacked-form input:not([type="hidden"]),
+.stacked-form select,
+.stacked-form textarea,
+.entry-form input:not([type="hidden"]),
+.entry-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+}
+
+.stacked-form textarea {
+    min-height: 100px;
+}
+
+.form-footer {
+    margin: 20px 0 0;
+}
+
+.auth-panel {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.eyebrow {
+    margin: 0 0 7px;
+    color: #087f8c;
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.workout-detail {
+    display: grid;
+    gap: 24px;
+}
+
+.back-link {
+    width: fit-content;
     font-weight: 650;
+    text-decoration: none;
+}
+
+.workout-heading,
+.section-heading,
+.entry-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.entry-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.entry-actions form {
+    margin: 0;
+}
+
+.workout-heading {
+    padding: 26px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 7px 24px rgb(16 42 54 / 6%);
+}
+
+.workout-heading h1,
+.section-heading h2 {
+    margin: 0;
+}
+
+.workout-notes {
+    max-width: 720px;
+    margin-bottom: 0;
+    color: #526b75;
+}
+
+.workout-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.button-secondary {
+    background: #e8f1f2;
+    color: #183541;
+}
+
+.button-secondary:hover {
+    background: #d5e8e8;
+    color: #102a36;
+}
+
+.text-danger {
+    color: #a12b35;
+    font-size: 0.9rem;
+}
+
+.entry-section,
+.photo-section {
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #d9e4e7;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 7px 24px rgb(16 42 54 / 5%);
+}
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading .eyebrow,
+.photo-section .eyebrow {
+    margin-bottom: 4px;
+}
+
+.entry-count,
+.type-badge,
+.rating-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #e8f5f3;
+    color: #176b70;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.entry-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.entry-card {
+    padding: 16px;
+    border: 1px solid #e0e9eb;
+    border-radius: 10px;
+    background: #f9fbfb;
+}
+
+.entry-card h3 {
+    margin: 0 0 3px;
+}
+
+.entry-card p {
+    margin: 2px 0;
+}
+
+.muted {
+    color: #607983;
+    font-size: 0.9rem;
+}
+
+.link-button {
+    padding: 4px 8px;
+    background: transparent;
+    color: #a12b35;
+}
+
+.link-button:hover {
+    background: #fff0f0;
+    color: #8f2731;
+    transform: none;
+}
+
+.empty-state {
+    padding: 14px;
+    border-radius: 8px;
+    background: #f3f7f8;
+    color: #607983;
+}
+
+.entry-form {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 10px;
+    background: #f3f7f8;
+}
+
+.entry-form h3 {
+    margin-top: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+}
+
+.photo-section {
+    display: grid;
+    gap: 15px;
+}
+
+.photo-section h2 {
+    margin: 0;
+}
+
+.photo-section p {
+    margin: 6px 0 0;
+}
+
+.photo-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.photo-form input[type="file"] {
+    max-width: 100%;
+}
+
+.progress-photo {
+    display: block;
+    width: min(100%, 560px);
+    max-height: 560px;
+    object-fit: contain;
+    object-position: left center;
+    border-radius: 12px;
+}
+
+.rating-chip {
+    justify-self: start;
+}
+
+.type-badge.cardio {
+    background: #e9f1fb;
+    color: #285d91;
+}
+
+.type-badge.legs {
+    background: #f4edfa;
+    color: #70439a;
 }
 
 .danger-button,
@@ -337,12 +623,31 @@ button.danger-button:hover {
         padding: 7px 9px;
     }
 
+    .nav-user {
+        padding: 7px;
+    }
+
     .page-shell {
         width: min(100% - 28px, 1180px);
         margin: 24px auto;
     }
 
     .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .workout-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .workout-tools {
+        align-items: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .form-grid {
         grid-template-columns: 1fr;
     }
 

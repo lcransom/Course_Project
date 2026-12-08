@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Upload too large{% endblock %}
+
+{% block content %}
+<main class="content-panel">
+    <h1>That photo is too large</h1>
+    <p>Choose an image smaller than 4 MB and try again.</p>
+    <p><a class="button" href="{{ url_for('workout_session.list_workouts') }}">Back to workouts</a></p>
+</main>
+{% endblock %}

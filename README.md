@@ -16,22 +16,44 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-On Windows, activate it with `.venv\Scripts\activate`. Install the dependencies and start the application:
+On Windows, activate it with `.venv\Scripts\activate`. Install the dependencies, set a private secret key, and start the application:
 
 ```bash
 pip install -r requirements.txt
+export SECRET_KEY="replace-this-with-a-long-random-value"
 python app.py
 ```
 
-Open the local address printed in the terminal. The application uses `instance/strength_training.db`, which is included with sample data. Missing database tables are created when the app starts.
+On Windows PowerShell, set the key with `$env:SECRET_KEY="replace-this-with-a-long-random-value"`. Open the local address printed in the terminal. The application uses `instance/strength_training.db`, which includes sample data. Tables are created and the Phase 4 workout table is migrated without deleting its existing rows when the app starts.
+
+### First administrator
+
+New registrations receive the regular `user` role. Create an administrator from the project root using Flask's protected password prompt:
+
+```bash
+flask --app "app:create_app" create-admin
+```
+
+The administrator can maintain the equipment and muscle-group catalog. All account passwords are stored as Werkzeug scrypt hashes; the original password is never saved.
+
+### Account access
+
+- `/auth/register` — create a regular user account.
+- `/auth/login` and `/auth/logout` — start or end the Flask-Login session.
+- Workout sessions and their entries are private to the owner; administrators can view all sessions.
+- Equipment and muscle-group lists remain available for browsing. Only administrators can create, edit, or delete catalog records.
+- Workout routes require login. CSRF protection applies to forms and state-changing routes.
 
 ## Pages and features
 
 - `/muscle-groups` — browse and search muscle groups; create, edit, and delete records.
 - `/equipment` — browse, filter, sort, and limit equipment records; create, edit, and delete records.
-- `/workouts` — browse workout sessions; create, edit, and delete records.
+- `/workouts` — view your workout history and start a Push, Pull, Legs, or Cardio session.
+- `/workouts/<id>` — log, edit, and remove exercises or cardio activities; upload an optional progress photo.
 
-All three domains use Flask-WTF forms with validation and CSRF protection. Create, update, and delete operations use SQLAlchemy ORM methods. Missing records return a not-found response, and database failures are rolled back and handled with user-friendly errors. Equipment or muscle groups used by exercises cannot be deleted until their exercise references are changed. Deleting a workout session also deletes its related `WorkoutExercise` rows in the same transaction.
+Strength entries use the existing exercise catalog and store sets, reps completed, and weight in kilograms. Cardio entries store activity, duration, optional distance, and notes. Progress photos are limited to 4 MB, signature-checked JPG/PNG/WebP files stored outside the public static directory, and served only after the owner check succeeds.
+
+Forms use Flask-WTF validation and CSRF protection. Managers perform SQLAlchemy operations and transaction rollbacks; controllers coordinate forms, authorization-aware operations, and user feedback. Missing records return a not-found response, while authentication, authorization, and database errors use centralized handlers. Equipment or muscle groups used by exercises cannot be deleted until their references are changed. Deleting a workout removes its strength entries, cardio entries, and photo.
 
 ### Equipment filtering
 
@@ -51,20 +73,21 @@ Search muscle group names, target regions, and descriptions with one or more wor
 
 ### Manual verification
 
-Run the app and visit each of the three pages. For each domain, try creating, editing, and deleting a test record. Also check invalid required fields, invalid workout dates and ratings, nonexistent record IDs, protected deletion of muscle groups/equipment used by exercises, and removal of related workout-exercise rows when deleting a workout.
+Register a regular account, log in, start a Push/Pull/Legs workout and add an exercise with sets, reps, and weight. Try a Cardio session with duration and distance, edit and remove entries, and upload a progress photo. Confirm a second account cannot open the first account's workout or photo. Confirm regular accounts cannot access catalog CRUD routes and an administrator can. Also check invalid form values, duplicate registration, invalid credentials, oversized or unsupported photos, filtering/sorting/searching, protected catalog deletion, and deletion of related workout entries.
 
 ## Database design
 
-The database contains five related tables: `muscle_group`, `equipment`, `exercise`, `workout_session`, and `workout_exercise`. Exercises reference a muscle group and equipment. `workout_exercise` associates exercises with workout sessions and stores sets, reps, and weight.
+The database contains `users`, `muscle_group`, `equipment`, `exercise`, `workout_session`, `workout_exercise`, and `workout_cardio_entry`. Workout sessions reference their owner. Exercises reference a muscle group and equipment. Strength and cardio entries belong to a workout session; a strength entry also references an exercise.
 
 ## Project structure
 
 ```text
 app/
+  auth/                   User model, authentication manager/controller, routes, forms, templates
   core/models.py          Exercise and WorkoutExercise models
   equipment/              Equipment model, manager, controller, routes, forms, templates
   muscle_group/           Muscle Group model, manager, controller, routes, forms, templates
-  workout_session/        Workout Session model, manager, controller, routes, forms, templates
+  workout_session/        Workout and cardio models, manager, controller, routes, forms, templates
   static/                 Shared and domain-specific CSS stylesheets
   templates/              Shared base layout, home page, and error pages
 database.py               SQLite configuration
@@ -82,4 +105,8 @@ requirements.txt          Python dependencies
 - **Phase 3:** Filtering, sorting, searching, and displaying related data.
 - **Phase 4:** Create, update, and delete operations for Muscle Groups, Equipment, and Workout Sessions.
 
-The Phase 4 refinement adds consistent navigation and responsive styling across the application, and places each domain manager's centralized exception handler after its CRUD methods.
+Phase 4 refinements add consistent navigation and responsive styling and place each domain manager's centralized exception handler after its CRUD methods. Phase 5 adds authentication, role-based catalog administration, per-user workout privacy, detailed strength/cardio logging, and private progress-photo uploads. See `Phase5-documentation.md` for the implementation and verification notes.
+
+## Submission packaging
+
+For the Canvas ZIP, copy the project to a clean folder and remove `.venv/`, `.idea/`, `__pycache__/`, `*.pyc`, and other editor/build artifacts from that copy. Keep the source, `requirements.txt`, `README.md`, `Phase5-documentation.md`, and `instance/strength_training.db`, then ZIP the entire cleaned project folder.

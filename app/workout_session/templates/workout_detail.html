@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ workout.workout_type }} workout{% endblock %}
+
+{% block content %}
+<main class="workout-detail">
+    <a class="back-link" href="{{ url_for('workout_session.list_workouts') }}">← All workouts</a>
+    <section class="workout-heading">
+        <div>
+            <p class="eyebrow">{{ workout.workout_date.strftime('%A, %B %d, %Y') }}</p>
+            <h1>{{ workout.workout_type }} workout</h1>
+            {% if workout.notes %}<p class="workout-notes">{{ workout.notes }}</p>{% endif %}
+        </div>
+        <div class="workout-tools">
+            <a class="button button-secondary" href="{{ url_for('workout_session.edit', workout_id=workout.workout_id) }}">Edit details</a>
+            <a class="text-danger" href="{{ url_for('workout_session.delete_confirm', workout_id=workout.workout_id) }}">Delete workout</a>
+        </div>
+    </section>
+
+    {% if workout.workout_type == "Cardio" %}
+        <section class="entry-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Session log</p>
+                    <h2>Cardio activities</h2>
+                </div>
+                <span class="entry-count">{{ workout.cardio_entries|length }} logged</span>
+            </div>
+            {% if workout.cardio_entries %}
+                <div class="entry-list">
+                    {% for entry in workout.cardio_entries %}
+                        <article class="entry-card">
+                            <div>
+                                <h3>{{ entry.activity_name }}</h3>
+                                <p>{{ entry.duration_minutes }} min{% if entry.distance_km is not none %} · {{ entry.distance_km }} km{% endif %}</p>
+                                {% if entry.notes %}<p class="muted">{{ entry.notes }}</p>{% endif %}
+                            </div>
+                            <div class="entry-actions">
+                                <a href="{{ url_for('workout_session.edit_cardio_entry', workout_id=workout.workout_id, entry_id=entry.cardio_entry_id) }}">Edit</a>
+                                <form method="post" action="{{ url_for('workout_session.delete_cardio_entry', workout_id=workout.workout_id, entry_id=entry.cardio_entry_id) }}" onsubmit="return confirm('Remove this cardio activity?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="link-button" type="submit" aria-label="Remove {{ entry.activity_name }}">Remove</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No activities yet. Add your first one below.</p>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('workout_session.add_cardio_entry', workout_id=workout.workout_id) }}" class="entry-form">
+                {{ cardio_form.hidden_tag() }}
+                <h3>Log an activity</h3>
+                <div class="form-grid">
+                    <p>{{ cardio_form.activity_name.label }}{{ cardio_form.activity_name(placeholder="e.g. Treadmill run", required=true) }}</p>
+                    <p>{{ cardio_form.duration_minutes.label }}{{ cardio_form.duration_minutes(min=1, required=true) }}</p>
+                    <p>{{ cardio_form.distance_km.label }}{{ cardio_form.distance_km(min=0, step="0.1") }}</p>
+                    <p>{{ cardio_form.notes.label }}{{ cardio_form.notes(placeholder="Optional") }}</p>
+                </div>
+                {{ cardio_form.submit(class="button") }}
+            </form>
+        </section>
+    {% else %}
+        <section class="entry-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Session log</p>
+                    <h2>Exercises</h2>
+                </div>
+                <span class="entry-count">{{ workout.workout_exercises|length }} logged</span>
+            </div>
+            {% if workout.workout_exercises %}
+                <div class="entry-list">
+                    {% for entry in workout.workout_exercises %}
+                        <article class="entry-card">
+                            <div>
+                                <h3>{{ entry.exercise.name }}</h3>
+                                <p>{{ entry.sets_completed }} sets × {{ entry.reps_completed }} reps{% if entry.weight_used %} · {{ "%.1f"|format(entry.weight_used) }} kg{% else %} · bodyweight{% endif %}</p>
+                                <p class="muted">{{ entry.exercise.muscle_group.name }} · {{ entry.exercise.equipment.name }}</p>
+                            </div>
+                            <div class="entry-actions">
+                                <a href="{{ url_for('workout_session.edit_strength_entry', workout_id=workout.workout_id, entry_id=entry.workout_exercise_id) }}">Edit</a>
+                                <form method="post" action="{{ url_for('workout_session.delete_strength_entry', workout_id=workout.workout_id, entry_id=entry.workout_exercise_id) }}" onsubmit="return confirm('Remove this exercise?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="link-button" type="submit" aria-label="Remove {{ entry.exercise.name }}">Remove</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No exercises yet. Add your first one below.</p>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('workout_session.add_strength_entry', workout_id=workout.workout_id) }}" class="entry-form">
+                {{ strength_form.hidden_tag() }}
+                <h3>Log an exercise</h3>
+                {% if strength_form.exercise_id.choices %}
+                    <div class="form-grid">
+                        <p>{{ strength_form.exercise_id.label }}{{ strength_form.exercise_id(required=true) }}</p>
+                        <p>{{ strength_form.sets_completed.label }}{{ strength_form.sets_completed(min=1, required=true) }}</p>
+                        <p>{{ strength_form.reps_completed.label }}{{ strength_form.reps_completed(min=1, required=true) }}</p>
+                        <p>{{ strength_form.weight_used.label }}{{ strength_form.weight_used(min=0, step="0.5", required=true) }}</p>
+                    </div>
+                    {{ strength_form.submit(class="button") }}
+                {% else %}
+                    <p class="empty-state">No matching exercises are in the catalog yet. Ask an administrator to add one.</p>
+                {% endif %}
+            </form>
+        </section>
+    {% endif %}
+
+    <section class="photo-section">
+        <div>
+            <p class="eyebrow">Milestones</p>
+            <h2>Progress photo</h2>
+            <p class="muted">Optional. JPG, PNG, or WebP; up to 4 MB. Only you and administrators can view it.</p>
+        </div>
+        {% if workout.photo_path %}
+            <img class="progress-photo" src="{{ url_for('workout_session.progress_photo', workout_id=workout.workout_id) }}" alt="Progress photo for this workout">
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('workout_session.upload_photo', workout_id=workout.workout_id) }}" class="photo-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="photo">{{ "Replace photo" if workout.photo_path else "Choose a photo" }}</label>
+            <input id="photo" type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+            <button type="submit" class="button">{{ "Update photo" if workout.photo_path else "Upload photo" }}</button>
+        </form>
+    </section>
+
+    <p class="rating-chip">Session rating: <strong>{{ workout.session_rating }}/10</strong></p>
+</main>
+{% endblock %}

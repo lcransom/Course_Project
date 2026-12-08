@@ -10,16 +10,13 @@
 <main class="equipment-page">
     <h1>Gym Equipment</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="flash {{ category }}" role="alert">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-    <p>
-        <a class="button" href="{{ url_for('equipment.create') }}">
-            + Add New Equipment
-        </a>
-    </p>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+        <p>
+            <a class="button" href="{{ url_for('equipment.create') }}">
+                + Add New Equipment
+            </a>
+        </p>
+    {% endif %}
     <!-- Submit filter, sort, and result-limit choices to the equipment route. -->
     <form method="get"
           action="{{ url_for('equipment.list_equipment') }}"
@@ -65,7 +62,9 @@
                     <th>Name</th>
                     <th>Category</th>
                     <th>Target Muscle Focus</th>
-                    <th>Actions</th>
+                    {% if current_user.is_authenticated and current_user.is_admin %}
+                        <th>Actions</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -74,11 +73,13 @@
                         <td>{{ item.name }}</td>
                         <td>{{ item.category }}</td>
                         <td>{{ item.target_muscle_focus }}</td>
-                        <td>
-                            <a href="{{ url_for('equipment.edit', equipment_id=item.equipment_id) }}">Edit</a>
-                            |
-                            <a href="{{ url_for('equipment.delete_confirm', equipment_id=item.equipment_id) }}">Delete</a>
-                        </td>
+                        {% if current_user.is_authenticated and current_user.is_admin %}
+                            <td>
+                                <a href="{{ url_for('equipment.edit', equipment_id=item.equipment_id) }}">Edit</a>
+                                |
+                                <a href="{{ url_for('equipment.delete_confirm', equipment_id=item.equipment_id) }}">Delete</a>
+                            </td>
+                        {% endif %}
                     </tr>
                 {% endfor %}
             </tbody>

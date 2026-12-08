@@ -11,12 +11,6 @@
     <h1>{% if action == "edit" %}Edit{% else %}Create{% endif %} Muscle Group</h1>
     <p><a href="{{ url_for('muscle_group.list_muscle_groups') }}">Back to list</a></p>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="flash {{ category }}" role="alert">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
     <form method="post" class="muscle-group-form">
         {{ form.hidden_tag() }}
 

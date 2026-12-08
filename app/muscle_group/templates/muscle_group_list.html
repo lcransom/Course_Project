@@ -11,17 +11,13 @@
     <h1>Muscle Groups</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="flash {{ category }}" role="alert">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
-    <p>
-        <a class="button" href="{{ url_for('muscle_group.create') }}">
-            + Create New Muscle Group
-        </a>
-    </p>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+        <p>
+            <a class="button" href="{{ url_for('muscle_group.create') }}">
+                + Create New Muscle Group
+            </a>
+        </p>
+    {% endif %}
 
     <form method="get"
           action="{{ url_for('muscle_group.list_muscle_groups') }}"
@@ -57,7 +53,9 @@
                     <th>Target Region</th>
                     <th>Description</th>
                     <th>Related Exercises and Equipment</th>
-                    <th>Actions</th>
+                    {% if current_user.is_authenticated and current_user.is_admin %}
+                        <th>Actions</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -85,11 +83,13 @@
                                 muscle group.
                             {% endif %}
                         </td>
-                        <td>
-                            <a href="{{ url_for('muscle_group.edit', group_id=muscle_group.muscle_group_id) }}">Edit</a>
-                            |
-                            <a href="{{ url_for('muscle_group.delete_confirm', group_id=muscle_group.muscle_group_id) }}">Delete</a>
-                        </td>
+                        {% if current_user.is_authenticated and current_user.is_admin %}
+                            <td>
+                                <a href="{{ url_for('muscle_group.edit', group_id=muscle_group.muscle_group_id) }}">Edit</a>
+                                |
+                                <a href="{{ url_for('muscle_group.delete_confirm', group_id=muscle_group.muscle_group_id) }}">Delete</a>
+                            </td>
+                        {% endif %}
                     </tr>
                 {% endfor %}
             </tbody>

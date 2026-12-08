@@ -4,18 +4,18 @@
 
 {% block content %}
 <main class="content-panel">
-    <h1>{% if action == "edit" %}Edit{% else %}Create{% endif %} Workout Session</h1>
+    <p class="eyebrow">{% if action == "edit" %}Update your session{% else %}New training session{% endif %}</p>
+    <h1>{% if action == "edit" %}Edit workout{% else %}Start a workout{% endif %}</h1>
     <p><a href="{{ url_for('workout_session.list_workouts') }}">Back to workout sessions</a></p>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="flash {{ category }}" role="alert">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-    <form method="post">
+    <form method="post" class="stacked-form">
         {{ form.hidden_tag() }}
         <p>
             {{ form.workout_date.label }}
             {{ form.workout_date(type="date", required=true) }}
+        </p>
+        <p>
+            {{ form.workout_type.label }}
+            {{ form.workout_type(required=true) }}
         </p>
         <p>
             {{ form.session_rating.label }}
@@ -25,11 +25,7 @@
             {{ form.notes.label }}
             {{ form.notes(rows=4, cols=50) }}
         </p>
-        <p>
-            {{ form.photo_path.label }}
-            {{ form.photo_path(maxlength=255) }}
-        </p>
-        <p>{{ form.submit() }}</p>
+        {{ form.submit(class="button") }}
     </form>
 </main>
 </main>

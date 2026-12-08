@@ -6,12 +6,7 @@
 <main class="content-panel">
     <h1>Workout Sessions</h1>
     <p><a href="{{ url_for('index') }}">Home</a></p>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="flash {{ category }}" role="alert">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-    <p><a class="button" href="{{ url_for('workout_session.create') }}">+ Create Workout Session</a></p>
+    <p><a class="button" href="{{ url_for('workout_session.create') }}">+ Start a workout</a></p>
     {% if error_message %}
         <p role="alert">{{ error_message }}</p>
     {% elif workouts %}
@@ -19,9 +14,9 @@
             <thead>
                 <tr>
                     <th>Date</th>
+                    <th>Type</th>
                     <th>Rating (1-10)</th>
-                    <th>Notes</th>
-                    <th>Photo</th>
+                    <th>Exercises / activities</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -29,10 +24,18 @@
                 {% for workout in workouts %}
                     <tr>
                         <td>{{ workout.workout_date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="type-badge {{ workout.workout_type|lower }}">{{ workout.workout_type }}</span></td>
                         <td>{{ workout.session_rating }}</td>
-                        <td>{{ workout.notes or 'No notes' }}</td>
-                        <td>{{ workout.photo_path or 'No photo' }}</td>
                         <td>
+                            {% if workout.workout_type == "Cardio" %}
+                                {{ workout.cardio_entries|length }} activity entries
+                            {% else %}
+                                {{ workout.workout_exercises|length }} exercise entries
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('workout_session.detail', workout_id=workout.workout_id) }}">Open</a>
+                            |
                             <a href="{{ url_for('workout_session.edit', workout_id=workout.workout_id) }}">Edit</a>
                             |
                             <a href="{{ url_for('workout_session.delete_confirm', workout_id=workout.workout_id) }}">Delete</a>

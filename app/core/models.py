@@ -4,6 +4,7 @@
 # Description: Define exercise and workout-exercise database models and relationships.
 
 from extensions import db
+from sqlalchemy.orm import synonym
 
 
 class Exercise(db.Model):
@@ -47,3 +48,5 @@ class WorkoutExercise(db.Model):
         "WorkoutSession", back_populates="workout_exercises"
     )
     exercise = db.relationship("Exercise", back_populates="workout_exercises")
+
+    reps_completed = synonym("target_reps")

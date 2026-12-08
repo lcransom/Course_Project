@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<main class="content-panel auth-panel">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Log in to FitTrack</h1>
+    <form method="post" class="stacked-form">
+        {{ form.hidden_tag() }}
+        <p>{{ form.username.label }}{{ form.username(autocomplete="username", required=true) }}</p>
+        <p>{{ form.password.label }}{{ form.password(autocomplete="current-password", required=true) }}</p>
+        {{ form.submit(class="button") }}
+    </form>
+    <p class="form-footer">New to FitTrack? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</main>
+{% endblock %}

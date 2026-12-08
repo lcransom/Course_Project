@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<main class="content-panel">
+    <h1>Access denied</h1>
+    <p>
+        {% if error and error.description is defined %}
+            {{ error.description }}
+        {% elif error %}
+            {{ error }}
+        {% else %}
+            You don't have permission to view this page.
+        {% endif %}
+    </p>
+    <p><a class="button" href="{{ url_for('index') }}">Return home</a></p>
+</main>
+{% endblock %}
