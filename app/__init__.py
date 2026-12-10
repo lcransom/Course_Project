@@ -43,7 +43,7 @@ def create_app(test_config=None):
     bcrypt.init_app(app)
     login_manager.init_app(app)
     from app.auth import auth_tools
-
+    from app.auth.models import User
     from app.muscle_group.models import MuscleGroup
     from app.equipment.models import Equipment
     from app.workout_session.models import WorkoutCardioEntry, WorkoutSession
